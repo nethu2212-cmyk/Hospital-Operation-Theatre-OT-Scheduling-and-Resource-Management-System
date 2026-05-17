@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital OT System - Data Input</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f2e;
+            --bg-tertiary: #252c3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a9b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --border-color: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .input-section h3 {
+            margin-bottom: 15px;
+            color: var(--accent-blue);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: var(--accent-orange);
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .status-message {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .status-message.success {
+            border-left-color: var(--accent-green);
+        }
+
+        .status-message.error {
+            border-left-color: var(--accent-red);
+        }
+
+        .quick-actions {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .quick-actions h3 {
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-database"></i> Hospital OT System - Data Input</h1>
+            <p style="color: var(--text-secondary); margin-top: 5px;">Populate the system with initial data</p>
+        </header>
+
+        <div id="status-message" class="status-message" style="display: none;">
+            <!-- Status messages will appear here -->
+        </div>
+
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="loadSampleData()">
+                    <i class="fas fa-magic"></i> Load Sample Data
+                </button>
+                <button class="btn btn-warning" onclick="clearAllData()">
+                    <i class="fas fa-trash"></i> Clear All Data
+                </button>
+                <button class="btn" onclick="goToMainSystem()">
+                    <i class="fas fa-arrow-right"></i> Go to Main System
+                </button>
+            </div>
+        </div>
+
+        <div class="input-grid">
+            <!-- OT Input -->
+            <div class="input-section">
+                <h3><i class="fas fa-door-open"></i> Add Operation Theatre</h3>
+                <form id="ot-form">
+                    <div class="form-group">
+                        <label>OT ID</label>
+                        <input type="number" id="ot-id" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Equipment Type</label>
+                        <select id="ot-equipment" required>
+                            <option value="">Select Equipment</option>
+                            <option value="0">General</option>
+                            <option value="1">Cardiac</option>
+                            <option value="2">Neuro</option>
+                            <option value="3">Ortho</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Surgeries Per Day</label>
+                        <input type="number" id="ot-max-surgeries" required min="1" max="10" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label>Daily Available Hours</label>
+                        <input type="number" id="ot-daily-hours" required min="1" max="24" value="8">
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-plus"></i> Add OT
+                    </button>
+                </form>
+            </div>
+
+            <!-- Surgeon Input -->
+            <div class="input-section">
+                <h3><i class="fas fa-user-md"></i> Add Surgeon</h3>
+                <form id="surgeon-form">
+                    <div class="form-group">
+                        <label>Surgeon ID</label>
+                        <input type="number" id="surgeon-id" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="surgeon-name" required placeholder="Dr. Smith">
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" id="surgeon-specialization" required placeholder="Cardiac">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Hours Per Day</label>
+                        <input type="number" id="surgeon-max-hours" required min="1" max="24" value="8">
+                    </div>
+                    <div class="form-group">
+                        <label>Salary Per Hour (₹)</label>
+                        <input type="number" id="surgeon-salary" required min="0" step="0.01" value="500">
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-plus"></i> Add Surgeon
+                    </button>
+                </form>
+            </div>
+
+            <!-- Nurse Input -->
+            <div class="input-section">
+                <h3><i class="fas fa-user-nurse"></i> Add Nurse</h3>
+                <form id="nurse-form">
+                    <div class="form-group">
+                        <label>Nurse ID</label>
+                        <input type="number" id="nurse-id" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="nurse-name" required placeholder="Nurse Johnson">
+                    </div>
+                    <div class="form-group">
+                        <label>Qualification Level</label>
+                        <select id="nurse-qualification" required>
+                            <option value="">Select Level</option>
+                            <option value="1">Level 1</option>
+                            <option value="2">Level 2</option>
+                            <option value="3">Level 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" id="nurse-specialization" required placeholder="General">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Duty Hours Per Day</label>
+                        <input type="number" id="nurse-max-hours" required min="1" max="24" value="8">
+                    </div>
+                    <div class="form-group">
+                        <label>Shift Start Hour</label>
+                        <input type="number" id="nurse-shift-start" required min="0" max="23" value="8">
+                    </div>
+                    <div class="form-group">
+                        <label>Shift End Hour</label>
+                        <input type="number" id="nurse-shift-end" required min="0" max="23" value="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Salary Per Hour (₹)</label>
+                        <input type="number" id="nurse-salary" required min="0" step="0.01" value="200">
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-plus"></i> Add Nurse
+                    </button>
+                </form>
+            </div>
+
+            <!-- Surgery Input -->
+            <div class="input-section">
+                <h3><i class="fas fa-procedures"></i> Add Surgery</h3>
+                <form id="surgery-form">
+                    <div class="form-group">
+                        <label>Surgery ID</label>
+                        <input type="number" id="surgery-id" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Patient ID</label>
+                        <input type="number" id="surgery-patient-id" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Surgery Type</label>
+                        <select id="surgery-type" required>
+                            <option value="">Select Type</option>
+                            <option value="0">Emergency</option>
+                            <option value="1">Major</option>
+                            <option value="2">Minor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned Surgeon ID</label>
+                        <input type="number" id="surgery-surgeon" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Required Nurses</label>
+                        <input type="number" id="surgery-nurses" required min="1" max="5" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Duration (minutes)</label>
+                        <input type="number" id="surgery-duration" required min="15" max="480" value="120">
+                    </div>
+                    <div class="form-group">
+                        <label>Recovery Time (minutes)</label>
+                        <input type="number" id="surgery-recovery" required min="0" max="240" value="60">
+                    </div>
+                    <div class="form-group">
+                        <label>Equipment Type</label>
+                        <select id="surgery-equipment" required>
+                            <option value="">Select Equipment</option>
+                            <option value="0">General</option>
+                            <option value="1">Cardiac</option>
+                            <option value="2">Neuro</option>
+                            <option value="3">Ortho</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority Level (1=highest)</label>
+                        <input type="number" id="surgery-priority" required min="1" max="5" value="3">
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-plus"></i> Add Surgery
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api-client.js"></script>
+    <script>
+        class DataInputManager {
+            constructor() {
+                this.api = new APIClient();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                // OT Form
+                document.getElementById('ot-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addOT();
+                });
+
+                // Surgeon Form
+                document.getElementById('surgeon-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addSurgeon();
+                });
+
+                // Nurse Form
+                document.getElementById('nurse-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addNurse();
+                });
+
+                // Surgery Form
+                document.getElementById('surgery-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addSurgery();
+                });
+            }
+
+            async addOT() {
+                try {
+                    const data = {
+                        otID: parseInt(document.getElementById('ot-id').value),
+                        equipmentType: parseInt(document.getElementById('ot-equipment').value),
+                        maxSurgeriesPerDay: parseInt(document.getElementById('ot-max-surgeries').value),
+                        maintenanceStatus: 0,
+                        dailyAvailHours: parseInt(document.getElementById('ot-daily-hours').value)
+                    };
+
+                    await this.api.addOT(data);
+                    this.showStatus('OT added successfully!', 'success');
+                    document.getElementById('ot-form').reset();
+                } catch (error) {
+                    this.showStatus('Failed to add OT: ' + error.message, 'error');
+                }
+            }
+
+            async addSurgeon() {
+                try {
+                    const data = {
+                        surgeonID: parseInt(document.getElementById('surgeon-id').value),
+                        name: document.getElementById('surgeon-name').value,
+                        specialization: document.getElementById('surgeon-specialization').value,
+                        maxHoursPerDay: parseInt(document.getElementById('surgeon-max-hours').value),
+                        salaryPerHour: parseFloat(document.getElementById('surgeon-salary').value)
+                    };
+
+                    await this.api.addSurgeon(data);
+                    this.showStatus('Surgeon added successfully!', 'success');
+                    document.getElementById('surgeon-form').reset();
+                } catch (error) {
+                    this.showStatus('Failed to add surgeon: ' + error.message, 'error');
+                }
+            }
+
+            async addNurse() {
+                try {
+                    const data = {
+                        nurseID: parseInt(document.getElementById('nurse-id').value),
+                        name: document.getElementById('nurse-name').value,
+                        qualificationLevel: parseInt(document.getElementById('nurse-qualification').value),
+                        specialization: document.getElementById('nurse-specialization').value,
+                        maxDutyHoursPerDay: parseInt(document.getElementById('nurse-max-hours').value),
+                        shiftStartHour: parseInt(document.getElementById('nurse-shift-start').value),
+                        shiftEndHour: parseInt(document.getElementById('nurse-shift-end').value),
+                        salaryPerHour: parseFloat(document.getElementById('nurse-salary').value)
+                    };
+
+                    await this.api.addNurse(data);
+                    this.showStatus('Nurse added successfully!', 'success');
+                    document.getElementById('nurse-form').reset();
+                } catch (error) {
+                    this.showStatus('Failed to add nurse: ' + error.message, 'error');
+                }
+            }
+
+            async addSurgery() {
+                try {
+                    const data = {
+                        surgeryID: parseInt(document.getElementById('surgery-id').value),
+                        patientID: parseInt(document.getElementById('surgery-patient-id').value),
+                        surgeryType: parseInt(document.getElementById('surgery-type').value),
+                        assignedSurgeonID: parseInt(document.getElementById('surgery-surgeon').value),
+                        requiredNurses: parseInt(document.getElementById('surgery-nurses').value),
+                        estimatedDuration: parseInt(document.getElementById('surgery-duration').value),
+                        recoveryTime: parseInt(document.getElementById('surgery-recovery').value),
+                        equipmentType: parseInt(document.getElementById('surgery-equipment').value),
+                        priorityLevel: parseInt(document.getElementById('surgery-priority').value)
+                    };
+
+                    await this.api.addSurgery(data);
+                    this.showStatus('Surgery added successfully!', 'success');
+                    document.getElementById('surgery-form').reset();
+                } catch (error) {
+                    this.showStatus('Failed to add surgery: ' + error.message, 'error');
+                }
+            }
+
+            showStatus(message, type) {
+                const statusDiv = document.getElementById('status-message');
+                statusDiv.textContent = message;
+                statusDiv.className = `status-message ${type}`;
+                statusDiv.style.display = 'block';
+
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Global functions
+        async function loadSampleData() {
+            try {
+                const manager = new DataInputManager();
+                
+                // Add sample OTs
+                await manager.api.addOT({ otID: 1, equipmentType: 0, maxSurgeriesPerDay: 4, maintenanceStatus: 0, dailyAvailHours: 8 });
+                await manager.api.addOT({ otID: 2, equipmentType: 1, maxSurgeriesPerDay: 3, maintenanceStatus: 0, dailyAvailHours: 8 });
+                await manager.api.addOT({ otID: 3, equipmentType: 2, maxSurgeriesPerDay: 3, maintenanceStatus: 0, dailyAvailHours: 8 });
+                await manager.api.addOT({ otID: 4, equipmentType: 3, maxSurgeriesPerDay: 4, maintenanceStatus: 0, dailyAvailHours: 8 });
+                await manager.api.addOT({ otID: 5, equipmentType: 0, maxSurgeriesPerDay: 3, maintenanceStatus: 1, dailyAvailHours: 8 });
+
+                // Add sample surgeons
+                await manager.api.addSurgeon({ surgeonID: 1, name: "Dr. Smith", specialization: "Cardiac", maxHoursPerDay: 8, salaryPerHour: 500 });
+                await manager.api.addSurgeon({ surgeonID: 2, name: "Dr. Johnson", specialization: "Neuro", maxHoursPerDay: 8, salaryPerHour: 600 });
+                await manager.api.addSurgeon({ surgeonID: 3, name: "Dr. Williams", specialization: "Ortho", maxHoursPerDay: 8, salaryPerHour: 450 });
+                await manager.api.addSurgeon({ surgeonID: 4, name: "Dr. Brown", specialization: "General", maxHoursPerDay: 8, salaryPerHour: 400 });
+
+                // Add sample nurses
+                await manager.api.addNurse({ nurseID: 1, name: "Nurse Alice Johnson", qualificationLevel: 2, specialization: "General", maxDutyHoursPerDay: 8, shiftStartHour: 8, shiftEndHour: 16, salaryPerHour: 200 });
+                await manager.api.addNurse({ nurseID: 2, name: "Nurse Bob Williams", qualificationLevel: 3, specialization: "Cardiac", maxDutyHoursPerDay: 8, shiftStartHour: 8, shiftEndHour: 16, salaryPerHour: 220 });
+                await manager.api.addNurse({ nurseID: 3, name: "Nurse Carol Davis", qualificationLevel: 1, specialization: "General", maxDutyHoursPerDay: 8, shiftStartHour: 8, shiftEndHour: 16, salaryPerHour: 180 });
+                await manager.api.addNurse({ nurseID: 4, name: "Nurse David Miller", qualificationLevel: 2, specialization: "Neuro", maxDutyHoursPerDay: 8, shiftStartHour: 8, shiftEndHour: 16, salaryPerHour: 210 });
+                await manager.api.addNurse({ nurseID: 5, name: "Nurse Emma Wilson", qualificationLevel: 3, specialization: "Ortho", maxDutyHoursPerDay: 8, shiftStartHour: 8, shiftEndHour: 16, salaryPerHour: 230 });
+
+                // Add sample surgeries
+                await manager.api.addSurgery({ surgeryID: 1, patientID: 101, surgeryType: 1, assignedSurgeonID: 1, requiredNurses: 2, estimatedDuration: 120, recoveryTime: 60, equipmentType: 1, priorityLevel: 2 });
+                await manager.api.addSurgery({ surgeryID: 2, patientID: 102, surgeryType: 2, assignedSurgeonID: 4, requiredNurses: 1, estimatedDuration: 45, recoveryTime: 30, equipmentType: 0, priorityLevel: 3 });
+                await manager.api.addSurgery({ surgeryID: 3, patientID: 103, surgeryType: 1, assignedSurgeonID: 2, requiredNurses: 2, estimatedDuration: 150, recoveryTime: 90, equipmentType: 2, priorityLevel: 2 });
+                await manager.api.addSurgery({ surgeryID: 4, patientID: 104, surgeryType: 2, assignedSurgeonID: 3, requiredNurses: 1, estimatedDuration: 60, recoveryTime: 45, equipmentType: 3, priorityLevel: 3 });
+                await manager.api.addSurgery({ surgeryID: 5, patientID: 105, surgeryType: 0, assignedSurgeonID: 1, requiredNurses: 3, estimatedDuration: 90, recoveryTime: 60, equipmentType: 1, priorityLevel: 1 });
+
+                manager.showStatus('Sample data loaded successfully!', 'success');
+            } catch (error) {
+                alert('Failed to load sample data: ' + error.message);
+            }
+        }
+
+        async function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                try {
+                    const api = new APIClient();
+                    await api.clearAllData();
+                    alert('All data cleared successfully!');
+                } catch (error) {
+                    alert('Failed to clear data: ' + error.message);
+                }
+            }
+        }
+
+        function goToMainSystem() {
+            window.location.href = 'index-functional.html';
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            new DataInputManager();
+        });
+    </script>
+</body>
+</html>

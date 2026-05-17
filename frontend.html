@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital OT Scheduling System - Web Interface</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #1f2937;
+            --light-color: #f3f4f6;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: var(--secondary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--dark-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .tab-button:hover {
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            transition: border-color 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .status-online {
+            background: var(--secondary-color);
+            animation: pulse 2s infinite;
+        }
+
+        .status-offline {
+            background: var(--danger-color);
+        }
+
+        .status-warning {
+            background: var(--warning-color);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border-color: var(--secondary-color);
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            border-color: var(--danger-color);
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-color: var(--warning-color);
+            color: #92400e;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-color: var(--primary-color);
+            color: #1e40af;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .schedule-table th {
+            background: var(--dark-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .schedule-table tr:hover {
+            background: var(--light-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: var(--dark-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen p-4">
+        <!-- Header -->
+        <header class="glass-morphism rounded-2xl p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-hospital text-blue-600"></i>
+                        Hospital OT Scheduling System
+                    </h1>
+                    <p class="text-gray-600">Operation Theatre Management with C Backend</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <div class="flex items-center">
+                            <span class="status-indicator" id="backend-status"></span>
+                            <span id="backend-status-text" class="text-sm font-medium">Checking...</span>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">Backend Server</div>
+                    </div>
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-gray-100">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="glass-morphism rounded-2xl p-2 mb-6">
+            <div class="flex space-x-2">
+                <button class="tab-button active" onclick="switchTab('dashboard')">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </button>
+                <button class="tab-button" onclick="switchTab('input')">
+                    <i class="fas fa-keyboard mr-2"></i>Data Input
+                </button>
+                <button class="tab-button" onclick="switchTab('schedule')">
+                    <i class="fas fa-calendar-alt mr-2"></i>Schedule
+                </button>
+                <button class="tab-button" onclick="switchTab('emergency')">
+                    <i class="fas fa-ambulance mr-2"></i>Emergency
+                </button>
+                <button class="tab-button" onclick="switchTab('reports')">
+                    <i class="fas fa-chart-bar mr-2"></i>Reports
+                </button>
+                <button class="tab-button" onclick="switchTab('maintenance')">
+                    <i class="fas fa-tools mr-2"></i>Maintenance
+                </button>
+            </div>
+        </nav>
+
+        <!-- Alert Container -->
+        <div id="alert-container" class="mb-6"></div>
+
+        <!-- Tab Content -->
+        <main class="glass-morphism rounded-2xl p-6">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6">System Dashboard</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Surgeries</p>
+                                <p class="text-3xl font-bold text-gray-800" id="total-surgeries">0</p>
+                            </div>
+                            <div class="text-blue-500 text-3xl">
+                                <i class="fas fa-procedures"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Operation Theatres</p>
+                                <p class="text-3xl font-bold text-gray-800" id="total-ots">0</p>
+                            </div>
+                            <div class="text-green-500 text-3xl">
+                                <i class="fas fa-door-open"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Surgeons</p>
+                                <p class="text-3xl font-bold text-gray-800" id="total-surgeons">0</p>
+                            </div>
+                            <div class="text-purple-500 text-3xl">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Nurses</p>
+                                <p class="text-3xl font-bold text-gray-800" id="total-nurses">0</p>
+                            </div>
+                            <div class="text-pink-500 text-3xl">
+                                <i class="fas fa-user-nurse"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                    <div class="flex flex-wrap gap-4">
+                        <button id="load-demo-btn" onclick="loadDemoData()" class="btn-primary">
+                            <i class="fas fa-database mr-2"></i>Load Demo Data
+                        </button>
+                        <button id="generate-schedule-btn" onclick="generateSchedule()" class="btn-success">
+                            <i class="fas fa-play mr-2"></i>Generate Schedule
+                        </button>
+                        <button onclick="clearAllData()" class="btn-warning">
+                            <i class="fas fa-trash mr-2"></i>Clear All Data
+                        </button>
+                        <button onclick="saveData()" class="btn-primary">
+                            <i class="fas fa-save mr-2"></i>Save Data
+                        </button>
+                        <button onclick="loadData()" class="btn-primary">
+                            <i class="fas fa-upload mr-2"></i>Load Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="bg-white rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">System Status</h3>
+                    <div id="system-status" class="space-y-3">
+                        <div class="flex items-center">
+                            <i class="fas fa-info-circle text-blue-500 mr-3"></i>
+                            <span>Initializing system...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Tab -->
+            <div id="input-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6">Data Input</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Surgeon Input -->
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">
+                            <i class="fas fa-user-md text-blue-500 mr-2"></i>Add Surgeon
+                        </h3>
+                        <form id="surgeon-form" onsubmit="addSurgeon(event)">
+                            <div class="space-y-4">
+                                <input type="text" id="surgeon-name" placeholder="Surgeon Name" required
+                                       class="form-input">
+                                <input type="text" id="surgeon-specialization" placeholder="Specialization" required
+                                       class="form-input">
+                                <input type="number" id="surgeon-max-hours" placeholder="Max Hours/Day" min="1" max="24" required
+                                       class="form-input">
+                                <input type="number" id="surgeon-salary" placeholder="Salary/Hour" min="0" step="0.01" required
+                                       class="form-input">
+                                <button type="submit" class="btn-primary w-full">
+                                    <i class="fas fa-plus mr-2"></i>Add Surgeon
+                                </button>
+                            </div>
+                        </form>
+                        <div id="surgeons-list" class="mt-4 max-h-64 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- Nurse Input -->
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">
+                            <i class="fas fa-user-nurse text-pink-500 mr-2"></i>Add Nurse
+                        </h3>
+                        <form id="nurse-form" onsubmit="addNurse(event)">
+                            <div class="space-y-4">
+                                <input type="text" id="nurse-name" placeholder="Nurse Name" required
+                                       class="form-input">
+                                <select id="nurse-qualification" required class="form-input">
+                                    <option value="">Qualification Level</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                </select>
+                                <input type="text" id="nurse-specialization" placeholder="Specialization" required
+                                       class="form-input">
+                                <input type="number" id="nurse-max-hours" placeholder="Max Duty Hours/Day" min="1" max="24" required
+                                       class="form-input">
+                                <input type="text" id="nurse-shift" placeholder="Shift (e.g., 08:00-16:00)" required
+                                       class="form-input">
+                                <input type="number" id="nurse-salary" placeholder="Salary/Hour" min="0" step="0.01" required
+                                       class="form-input">
+                                <button type="submit" class="btn-primary w-full">
+                                    <i class="fas fa-plus mr-2"></i>Add Nurse
+                                </button>
+                            </div>
+                        </form>
+                        <div id="nurses-list" class="mt-4 max-h-64 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- OT Input -->
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">
+                            <i class="fas fa-door-open text-green-500 mr-2"></i>Add Operation Theatre
+                        </h3>
+                        <form id="ot-form" onsubmit="addOT(event)">
+                            <div class="space-y-4">
+                                <select id="ot-equipment" required class="form-input">
+                                    <option value="">Equipment Type</option>
+                                    <option value="0">General</option>
+                                    <option value="1">Cardiac</option>
+                                    <option value="2">Neuro</option>
+                                    <option value="3">Ortho</option>
+                                </select>
+                                <input type="number" id="ot-max-surgeries" placeholder="Max Surgeries/Day" min="1" max="10" required
+                                       class="form-input">
+                                <input type="number" id="ot-daily-hours" placeholder="Daily Available Hours" min="1" max="24" required
+                                       class="form-input">
+                                <button type="submit" class="btn-primary w-full">
+                                    <i class="fas fa-plus mr-2"></i>Add OT
+                                </button>
+                            </div>
+                        </form>
+                        <div id="ots-list" class="mt-4 max-h-64 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- Surgery Input -->
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">
+                            <i class="fas fa-procedures text-purple-500 mr-2"></i>Add Surgery
+                        </h3>
+                        <form id="surgery-form" onsubmit="addSurgery(event)">
+                            <div class="space-y-4">
+                                <input type="number" id="surgery-patient-id" placeholder="Patient ID" required
+                                       class="form-input">
+                                <select id="surgery-type" required class="form-input">
+                                    <option value="">Surgery Type</option>
+                                    <option value="0">Emergency</option>
+                                    <option value="1">Major</option>
+                                    <option value="2">Minor</option>
+                                </select>
+                                <select id="surgery-surgeon" required class="form-input">
+                                    <option value="">Assign Surgeon</option>
+                                </select>
+                                <input type="number" id="surgery-nurses" placeholder="Required Nurses" min="1" max="5" required
+                                       class="form-input">
+                                <input type="number" id="surgery-duration" placeholder="Duration (minutes)" min="15" max="480" required
+                                       class="form-input">
+                                <input type="number" id="surgery-recovery" placeholder="Recovery Time (minutes)" min="0" max="240" required
+                                       class="form-input">
+                                <select id="surgery-equipment" required class="form-input">
+                                    <option value="">Equipment Type</option>
+                                    <option value="0">General</option>
+                                    <option value="1">Cardiac</option>
+                                    <option value="2">Neuro</option>
+                                    <option value="3">Ortho</option>
+                                </select>
+                                <button type="submit" class="btn-primary w-full">
+                                    <i class="fas fa-plus mr-2"></i>Add Surgery
+                                </button>
+                            </div>
+                        </form>
+                        <div id="surgeries-list" class="mt-4 max-h-64 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div id="schedule-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6">Schedule Management</h2>
+                
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <button onclick="generateSchedule()" class="btn-success">
+                        <i class="fas fa-play mr-2"></i>Generate Schedule
+                    </button>
+                    <button onclick="refreshSchedule()" class="btn-primary">
+                        <i class="fas fa-sync mr-2"></i>Refresh Schedule
+                    </button>
+                    <button onclick="exportSchedule()" class="btn-primary">
+                        <i class="fas fa-download mr-2"></i>Export Schedule
+                    </button>
+                </div>
+
+                <div id="schedule-display" class="bg-white rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">Current Schedule</h3>
+                    <div id="schedule-content">
+                        <p class="text-gray-500">No schedule generated yet. Click "Generate Schedule" to create a schedule.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Tab -->
+            <div id="emergency-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6">Emergency Management</h2>
+                
+                <div class="bg-red-50 border border-red-200 rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4 text-red-800">
+                        <i class="fas fa-ambulance mr-2"></i>Emergency Surgery Entry
+                    </h3>
+                    <form id="emergency-form" onsubmit="insertEmergency(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <input type="number" id="emergency-patient-id" placeholder="Patient ID" required
+                                   class="form-input">
+                            <select id="emergency-surgeon" required class="form-input">
+                                <option value="">Assign Surgeon</option>
+                            </select>
+                            <input type="number" id="emergency-nurses" placeholder="Required Nurses" min="1" max="5" required
+                                   class="form-input">
+                            <input type="number" id="emergency-duration" placeholder="Duration (minutes)" min="15" max="480" required
+                                   class="form-input">
+                            <input type="number" id="emergency-recovery" placeholder="Recovery Time (minutes)" min="0" max="240" required
+                                   class="form-input">
+                            <select id="emergency-equipment" required class="form-input">
+                                <option value="">Equipment Type</option>
+                                <option value="0">General</option>
+                                <option value="1">Cardiac</option>
+                                <option value="2">Neuro</option>
+                                <option value="3">Ortho</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-danger mt-4">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Insert Emergency Surgery
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">Emergency Log</h3>
+                    <div id="emergency-log" class="space-y-2 max-h-96 overflow-y-auto">
+                        <p class="text-gray-500">No emergency activities yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6">Reports & Analytics</h2>
+                
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <button onclick="generateAllReports()" class="btn-primary">
+                        <i class="fas fa-file-alt mr-2"></i>Generate All Reports
+                    </button>
+                    <button onclick="exportPayroll()" class="btn-success">
+                        <i class="fas fa-download mr-2"></i>Export Payroll
+                    </button>
+                    <button onclick="exportAllReports()" class="btn-primary">
+                        <i class="fas fa-file-export mr-2"></i>Export All Reports
+                    </button>
+                </div>
+
+                <div id="reports-container" class="space-y-6">
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">System Overview</h3>
+                        <div id="reports-overview">
+                            <p class="text-gray-500">Click "Generate All Reports" to view system analytics.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Maintenance Tab -->
+            <div id="maintenance-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6">Maintenance Management</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">Schedule Maintenance</h3>
+                        <form id="maintenance-form" onsubmit="scheduleMaintenance(event)">
+                            <div class="space-y-4">
+                                <select id="maintenance-ot" required class="form-input">
+                                    <option value="">Select OT</option>
+                                </select>
+                                <input type="number" id="maintenance-start" placeholder="Start Slot (0-31)" min="0" max="31" required
+                                       class="form-input">
+                                <input type="number" id="maintenance-duration" placeholder="Duration (slots)" min="1" max="8" required
+                                       class="form-input">
+                                <button type="submit" class="btn-warning w-full">
+                                    <i class="fas fa-tools mr-2"></i>Schedule Maintenance
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">Equipment Status</h3>
+                        <div id="equipment-status">
+                            <p class="text-gray-500">Loading equipment status...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 mt-6">
+                    <h3 class="text-lg font-semibold mb-4">Maintenance History</h3>
+                    <div id="maintenance-history">
+                        <p class="text-gray-500">No maintenance records yet.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 flex items-center">
+            <div class="loading-spinner"></div>
+            <span class="ml-3">Processing...</span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api-client.js"></script>
+    <script src="js/frontend.js"></script>
+</body>
+</html>

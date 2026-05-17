@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital OT Scheduling System - Backend Version</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .backend-status {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .status-online {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-offline {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-hospital"></i> Hospital OT Scheduling System</h1>
+            <p>Operation Theatre Scheduling & Resource Management (Backend Version)</p>
+        </header>
+
+        <div class="backend-status">
+            <h3>Backend Connection Status</h3>
+            <div id="connection-status">
+                <span class="loading"></span> Checking connection...
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="tab-btn" data-tab="input">
+                <i class="fas fa-keyboard"></i> Data Input
+            </button>
+            <button class="tab-btn" data-tab="schedule">
+                <i class="fas fa-calendar-alt"></i> Schedule
+            </button>
+            <button class="tab-btn" data-tab="emergency">
+                <i class="fas fa-ambulance"></i> Emergency
+            </button>
+            <button class="tab-btn" data-tab="reports">
+                <i class="fas fa-chart-bar"></i> Reports
+            </button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-procedures"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-surgeries">0</h3>
+                            <p>Total Surgeries</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-ots">0</h3>
+                            <p>Operation Theatres</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-surgeons">0</h3>
+                            <p>Surgeons</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-nurse"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-nurses">0</h3>
+                            <p>Nurses</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="loadDemoData()">
+                            <i class="fas fa-database"></i> Load Demo Data
+                        </button>
+                        <button class="btn btn-success" onclick="generateSchedule()">
+                            <i class="fas fa-play"></i> Generate Schedule
+                        </button>
+                        <button class="btn btn-warning" onclick="clearAllData()">
+                            <i class="fas fa-trash"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="status-panel">
+                    <h2>System Status</h2>
+                    <div id="system-status" class="status-messages">
+                        <div class="status-item">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Connecting to backend server...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Tab -->
+            <div class="tab-content" id="input">
+                <div class="input-sections">
+                    <div class="input-section">
+                        <h3><i class="fas fa-user-md"></i> Surgeon Details</h3>
+                        <form id="surgeon-form">
+                            <div class="form-grid">
+                                <input type="text" id="surgeon-name" placeholder="Surgeon Name" required>
+                                <input type="text" id="surgeon-specialization" placeholder="Specialization" required>
+                                <input type="number" id="surgeon-max-hours" placeholder="Max Hours/Day" min="1" max="24" required>
+                                <input type="number" id="surgeon-salary" placeholder="Salary/Hour" min="0" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Surgeon</button>
+                        </form>
+                        <div id="surgeons-list" class="data-list"></div>
+                    </div>
+
+                    <div class="input-section">
+                        <h3><i class="fas fa-user-nurse"></i> Nurse Details</h3>
+                        <form id="nurse-form">
+                            <div class="form-grid">
+                                <input type="text" id="nurse-name" placeholder="Nurse Name" required>
+                                <select id="nurse-qualification" required>
+                                    <option value="">Qualification Level</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                </select>
+                                <input type="text" id="nurse-specialization" placeholder="Specialization" required>
+                                <input type="number" id="nurse-max-hours" placeholder="Max Duty Hours/Day" min="1" max="24" required>
+                                <input type="number" id="nurse-shift-start" placeholder="Shift Start Hour" min="0" max="23" required>
+                                <input type="number" id="nurse-shift-end" placeholder="Shift End Hour" min="0" max="23" required>
+                                <input type="number" id="nurse-salary" placeholder="Salary/Hour" min="0" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Nurse</button>
+                        </form>
+                        <div id="nurses-list" class="data-list"></div>
+                    </div>
+
+                    <div class="input-section">
+                        <h3><i class="fas fa-door-open"></i> Operation Theatre Details</h3>
+                        <form id="ot-form">
+                            <div class="form-grid">
+                                <select id="ot-equipment" required>
+                                    <option value="">Equipment Type</option>
+                                    <option value="0">General</option>
+                                    <option value="1">Cardiac</option>
+                                    <option value="2">Neuro</option>
+                                    <option value="3">Ortho</option>
+                                </select>
+                                <input type="number" id="ot-max-surgeries" placeholder="Max Surgeries/Day" min="1" max="10" required>
+                                <select id="ot-status" required>
+                                    <option value="">Status</option>
+                                    <option value="0">Active</option>
+                                    <option value="1">Under Maintenance</option>
+                                </select>
+                                <input type="number" id="ot-daily-hours" placeholder="Daily Available Hours" min="1" max="24" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add OT</button>
+                        </form>
+                        <div id="ots-list" class="data-list"></div>
+                    </div>
+
+                    <div class="input-section">
+                        <h3><i class="fas fa-procedures"></i> Surgery Details</h3>
+                        <form id="surgery-form">
+                            <div class="form-grid">
+                                <input type="number" id="surgery-patient-id" placeholder="Patient ID" required>
+                                <select id="surgery-type" required>
+                                    <option value="">Surgery Type</option>
+                                    <option value="0">Emergency</option>
+                                    <option value="1">Major</option>
+                                    <option value="2">Minor</option>
+                                </select>
+                                <select id="surgery-surgeon" required>
+                                    <option value="">Assign Surgeon</option>
+                                </select>
+                                <input type="number" id="surgery-nurses" placeholder="Required Nurses" min="1" max="5" required>
+                                <input type="number" id="surgery-duration" placeholder="Duration (minutes)" min="15" max="480" required>
+                                <input type="number" id="surgery-recovery" placeholder="Recovery Time (minutes)" min="0" max="240" required>
+                                <select id="surgery-equipment" required>
+                                    <option value="">Equipment Type</option>
+                                    <option value="0">General</option>
+                                    <option value="1">Cardiac</option>
+                                    <option value="2">Neuro</option>
+                                    <option value="3">Ortho</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Surgery</button>
+                        </form>
+                        <div id="surgeries-list" class="data-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div class="tab-content" id="schedule">
+                <div class="schedule-controls">
+                    <button class="btn btn-success" onclick="generateSchedule()">
+                        <i class="fas fa-play"></i> Generate Schedule
+                    </button>
+                    <button class="btn btn-info" onclick="refreshSchedule()">
+                        <i class="fas fa-sync"></i> Refresh Schedule
+                    </button>
+                </div>
+                <div id="schedule-display" class="schedule-container"></div>
+            </div>
+
+            <!-- Emergency Tab -->
+            <div class="tab-content" id="emergency">
+                <div class="emergency-form">
+                    <h3><i class="fas fa-ambulance"></i> Emergency Surgery Entry</h3>
+                    <form id="emergency-form">
+                        <div class="form-grid">
+                            <input type="number" id="emergency-patient-id" placeholder="Patient ID" required>
+                            <select id="emergency-surgeon" required>
+                                <option value="">Assign Surgeon</option>
+                            </select>
+                            <input type="number" id="emergency-nurses" placeholder="Required Nurses" min="1" max="5" required>
+                            <input type="number" id="emergency-duration" placeholder="Duration (minutes)" min="15" max="480" required>
+                            <input type="number" id="emergency-recovery" placeholder="Recovery Time (minutes)" min="0" max="240" required>
+                            <select id="emergency-equipment" required>
+                                <option value="">Equipment Type</option>
+                                <option value="0">General</option>
+                                <option value="1">Cardiac</option>
+                                <option value="2">Neuro</option>
+                                <option value="3">Ortho</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-plus-circle"></i> Insert Emergency Surgery
+                        </button>
+                    </form>
+                </div>
+                <div id="emergency-log" class="log-container"></div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div class="tab-content" id="reports">
+                <div class="report-controls">
+                    <button class="btn btn-primary" onclick="generateAllReports()">
+                        <i class="fas fa-file-alt"></i> Generate All Reports
+                    </button>
+                    <button class="btn btn-success" onclick="exportReports()">
+                        <i class="fas fa-download"></i> Export Reports
+                    </button>
+                </div>
+                <div id="reports-container" class="reports-grid"></div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 Hospital OT Scheduling System | Backend Version</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api-client.js"></script>
+    <script src="js/ui-controller-backend.js"></script>
+    <script src="js/main-backend.js"></script>
+</body>
+</html>

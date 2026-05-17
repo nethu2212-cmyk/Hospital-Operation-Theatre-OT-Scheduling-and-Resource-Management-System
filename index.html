@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OT Management System</title>
+<meta name="description" content="Hospital Operation Theatre Scheduling and Resource Management System">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--bg4:#30363d;--txt:#e6edf3;--txt2:#8b949e;--red:#f85149;--orange:#d29922;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;--border:#30363d;--font:'Inter',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);line-height:1.5;min-height:100vh}
+.app{max-width:1440px;margin:0 auto;padding:16px}
+
+/* Header */
+.header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg2);border-radius:12px;border:1px solid var(--border);margin-bottom:16px}
+.header h1{font-size:20px;font-weight:700}
+.header-right{display:flex;align-items:center;gap:12px;color:var(--txt2);font-size:14px}
+.date-picker{background:var(--bg);border:1px solid var(--border);color:var(--txt);padding:6px 12px;border-radius:6px;font-family:var(--font);font-size:14px}
+
+/* Alert banner */
+.alert-banner{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:10px;padding:12px 20px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:14px}
+.alert-banner .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Stats row */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px}
+.stat-card .val{font-size:28px;font-weight:700;color:var(--green)}
+.stat-card .sub{font-size:12px;color:var(--txt2);margin-top:2px}
+.stat-card:nth-child(2) .val{color:var(--blue)}
+.stat-card:nth-child(3) .val{color:var(--purple)}
+.stat-card:nth-child(4) .val{color:var(--orange)}
+.stat-card h3{font-size:13px;color:var(--txt2);font-weight:500;margin-bottom:8px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:16px;border:1px solid var(--border)}
+.nav-tab{flex:1;padding:10px;background:none;border:none;color:var(--txt2);cursor:pointer;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:500;transition:.2s}
+.nav-tab.active{background:var(--blue);color:#fff}
+.nav-tab:hover:not(.active){background:var(--bg3);color:var(--txt)}
+.tab-content{display:none;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.tab-content.active{display:block}
+
+/* ── OT SCHEDULE TAB ── */
+.gantt-header{display:flex;padding:0 0 8px 120px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.gantt-header span{flex:1;font-size:11px;color:var(--txt2);text-align:center}
+.gantt-row{display:flex;align-items:stretch;margin-bottom:6px;min-height:42px}
+.gantt-label{width:110px;flex-shrink:0;display:flex;align-items:center;padding:0 10px;background:var(--bg3);border-radius:8px;font-size:12px;font-weight:600;margin-right:8px}
+.gantt-track{flex:1;position:relative;background:var(--bg);border-radius:6px;min-height:36px}
+.gantt-block{position:absolute;top:3px;bottom:3px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s;overflow:hidden;white-space:nowrap;padding:0 6px}
+.gantt-block:hover{transform:scaleY(1.15);box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:10}
+.maint-block{background:repeating-linear-gradient(45deg,var(--bg4),var(--bg4) 6px,#4d3800 6px,#4d3800 12px)!important;cursor:default;font-size:10px;color:var(--orange)}
+.gantt-legend{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.gantt-legend span{font-size:12px;display:flex;align-items:center;gap:6px}
+.gantt-legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+/* Conflict log */
+.conflict-box{background:var(--bg3);border-radius:10px;padding:16px;margin-top:16px}
+.conflict-box h3{color:var(--orange);font-size:14px;margin-bottom:10px}
+.log-entry{padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--txt2)}
+.log-entry .log-time{color:var(--blue);margin-right:8px}
+
+/* ── STAFF WORKLOAD TAB ── */
+.work-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.work-section h3{font-size:15px;margin-bottom:12px}
+.staff-bar{background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:8px}
+.sb-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.sb-sub{font-size:11px;color:var(--txt2);margin-top:4px}
+.bar-bg{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:4px;transition:width .3s}
+.bar-fill.overtime{background:linear-gradient(90deg,var(--orange),var(--red))}
+.ot-badge{background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:6px}
+.shift-badge{background:var(--bg);padding:2px 8px;border-radius:10px;font-size:11px;color:var(--blue)}
+.nurse-card{background:var(--bg3);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.nc-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.filter-row{margin-bottom:12px}
+.filter-row select{background:var(--bg3);color:var(--txt);border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-family:var(--font);font-size:13px}
+
+/* Assignment matrix */
+.matrix-box{background:var(--bg3);border-radius:10px;padding:16px;margin-top:16px;overflow-x:auto}
+.matrix-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.matrix-tbl th,.matrix-tbl td{padding:4px 6px;border:1px solid var(--border);text-align:center}
+.matrix-tbl th{background:var(--bg);font-weight:600;position:sticky;top:0}
+.matrix-tbl .busy{background:var(--blue);color:#fff;font-size:10px}
+
+/* ── EMERGENCY TAB ── */
+.emg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:20px}
+.emg-card{background:var(--bg3);border-radius:10px;padding:16px;border-left:4px solid var(--red)}
+.emg-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.emg-id{font-weight:700;color:var(--red);font-size:15px}
+.priority-pill{background:rgba(248,81,73,0.15);color:var(--red);padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.emg-body{font-size:13px}
+.emg-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border)}
+.emg-row:last-child{border-bottom:none}
+.emg-timeline{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;color:var(--txt2);flex-wrap:wrap}
+.tl-step{padding:3px 8px;border-radius:10px;background:var(--bg4)}
+.tl-step.done{background:rgba(63,185,80,0.15);color:var(--green)}
+.emg-form{background:var(--bg3);border-radius:10px;padding:20px;margin-top:16px}
+.emg-form h3{margin-bottom:14px;font-size:15px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.form-group label{display:block;font-size:12px;color:var(--txt2);margin-bottom:4px}
+.form-group input,.form-group select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);padding:8px 10px;border-radius:6px;font-family:var(--font);font-size:13px}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-family:var(--font);font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{opacity:.85}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{opacity:.85}
+.btn-warn{background:var(--orange);color:#000}.btn-warn:hover{opacity:.85}
+.empty-state{text-align:center;padding:30px;color:var(--txt2)}
+
+/* ── PAYROLL TAB ── */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pay-section{background:var(--bg3);border-radius:10px;padding:16px}
+.pay-section h3{font-size:14px;margin-bottom:12px}
+.pay-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.pay-tbl th,.pay-tbl td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--border)}
+.pay-tbl th{background:var(--bg);font-weight:600;color:var(--txt2);font-size:11px;text-transform:uppercase}
+.total-row{font-size:18px;font-weight:700;color:var(--green);margin-top:16px;text-align:right;padding:12px;background:var(--bg3);border-radius:10px}
+.payslip-box{background:var(--bg3);border-radius:10px;padding:16px;margin-top:16px}
+.payslip-box h3{margin-bottom:12px}
+.payslip-row{display:flex;gap:10px;align-items:end;margin-bottom:12px}
+.payslip-row select{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--txt);padding:8px;border-radius:6px;font-family:var(--font)}
+.payslip-card{background:var(--bg);border-radius:8px;padding:16px;margin-top:12px}
+.payslip-card h4{margin-bottom:10px;color:var(--blue)}
+.formula .f-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.formula .f-row.total{border-top:2px solid var(--blue);border-bottom:none;font-weight:700;font-size:15px;color:var(--green);padding-top:10px}
+
+/* ── MAINTENANCE TAB ── */
+.maint-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.maint-section{background:var(--bg3);border-radius:10px;padding:16px}
+.maint-section h3{margin-bottom:14px;font-size:15px}
+.maint-item{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.maint-item:last-child{border-bottom:none}
+.mi-header{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.mi-info{font-size:11px;color:var(--txt2);margin-bottom:6px}
+.mi-status{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.mi-status.active{background:rgba(63,185,80,0.15);color:var(--green)}
+.mi-status.under-maint{background:rgba(210,153,34,0.15);color:var(--orange)}
+.health-bg{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.health-fill{height:100%;border-radius:4px;transition:width .3s}
+.health-fill.good{background:var(--green)}.health-fill.warning{background:var(--orange)}.health-fill.critical{background:var(--red)}
+.ck-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+.ck-item:last-child{border-bottom:none}
+.ck-item input[type="checkbox"]{accent-color:var(--blue);width:16px;height:16px}
+
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;max-width:480px;width:90%;max-height:80vh;overflow-y:auto}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-top h3{font-size:16px}
+.modal-close{background:none;border:none;color:var(--txt2);font-size:22px;cursor:pointer}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.di{background:var(--bg3);border-radius:8px;padding:10px}
+.dl{font-size:11px;color:var(--txt2);margin-bottom:2px}
+.dv{font-size:14px;font-weight:500}
+.type-0{color:var(--red)}.type-1{color:var(--blue)}.type-2{color:var(--green)}
+
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.work-grid,.pay-grid,.maint-grid{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.gantt-label{width:70px;font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1><i class="fas fa-hospital-alt"></i> OT Management System</h1>
+    <div class="header-right">
+      <span id="header-date-text"></span>
+      <input type="date" id="schedule-date" class="date-picker" onchange="handleDateChange()">
+    </div>
+  </div>
+
+  <div class="alert-banner" id="alert-banner">
+    <span class="dot"></span>
+    <span id="alert-text">Loading schedule...</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><h3>OTs Active</h3><div id="stat-ots"><span class="val">0</span></div></div>
+    <div class="stat-card"><h3>Surgeries Today</h3><div id="stat-surgeries"><span class="val">0</span></div></div>
+    <div class="stat-card"><h3>Surgeons On Duty</h3><div id="stat-surgeons"><span class="val">0</span></div></div>
+    <div class="stat-card"><h3>OT Utilization</h3><div id="stat-util"><span class="val">0%</span></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="nav-tab active" data-tab="tab-schedule"><i class="fas fa-calendar-alt"></i> OT Schedule</button>
+    <button class="nav-tab" data-tab="tab-staff"><i class="fas fa-user-md"></i> Staff Workload</button>
+    <button class="nav-tab" data-tab="tab-surgeries"><i class="fas fa-procedures"></i> Surgeries</button>
+    <button class="nav-tab" data-tab="tab-payroll"><i class="fas fa-rupee-sign"></i> Payroll</button>
+    <button class="nav-tab" data-tab="tab-maint"><i class="fas fa-tools"></i> Maintenance</button>
+  </div>
+
+  <!-- ═══ OT SCHEDULE ═══ -->
+  <div class="tab-content active" id="tab-schedule">
+    <h3 style="margin-bottom:12px">OT-wise surgery timetable · 08:00 – 20:00</h3>
+    <div class="gantt-header" id="gantt-time-header"></div>
+    <div id="ot-gantt"></div>
+    <div class="gantt-legend">
+      <span><i style="background:var(--red)"></i> High / Emergency</span>
+      <span><i style="background:var(--blue)"></i> Major</span>
+      <span><i style="background:var(--green)"></i> Minor</span>
+      <span><i style="background:repeating-linear-gradient(45deg,var(--bg4),var(--bg4) 4px,#4d3800 4px,#4d3800 8px)"></i> Maintenance</span>
+    </div>
+    <div class="conflict-box">
+      <h3><i class="fas fa-exclamation-triangle"></i> Scheduling / Conflict Log</h3>
+      <div id="conflict-log-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══ STAFF WORKLOAD ═══ -->
+  <div class="tab-content" id="tab-staff">
+    <div class="work-grid">
+      <div class="work-section">
+        <h3>Surgeon Duty</h3>
+        <div class="filter-row"><select id="surgeon-filter" onchange="renderStaffWorkload()"><option value="all">All Surgeons</option><option value="under">Under Limit</option><option value="overtime">Overtime Only</option></select></div>
+        <div id="surgeon-bars"></div>
+      </div>
+      <div class="work-section">
+        <h3>Nurse Duty</h3>
+        <div id="nurse-panels"></div>
+      </div>
+    </div>
+    <div class="matrix-box">
+      <h3>Nurse-Surgery Assignment Matrix (proves no double-booking)</h3>
+      <div id="nurse-matrix" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SURGERIES ═══ -->
+  <div class="tab-content" id="tab-surgeries">
+    <div class="emg-grid" id="emergency-cards-list"></div>
+    <div class="emg-form">
+      <h3><i class="fas fa-plus-circle"></i> Add New Surgery</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Patient ID</label><input id="emg-patient" type="number" value="1001"></div>
+        <div class="form-group"><label>Surgeon ID</label><input id="emg-surgeon" type="number" value="1" min="1"></div>
+        <div class="form-group"><label>Duration (min)</label><input id="emg-duration" type="number" value="45"></div>
+        <div class="form-group"><label>Required Nurses</label><input id="emg-nurses" type="number" value="1" min="1"></div>
+        <div class="form-group"><label>Equipment</label><select id="emg-equip"><option value="0">General</option><option value="1">Cardiac</option><option value="2">Neuro</option><option value="3">Ortho</option></select></div>
+        <div class="form-group"><label>Priority / Type</label><select id="emg-type"><option value="0">High Emergency</option><option value="1">Emergency</option><option value="2">Major</option><option value="3" selected>Minor</option></select></div>
+      </div>
+      <button class="btn btn-primary" onclick="insertSurgery()" style="margin-top:14px"><i class="fas fa-plus"></i> Add Surgery</button>
+    </div>
+  </div>
+
+  <!-- ═══ PAYROLL ═══ -->
+  <div class="tab-content" id="tab-payroll">
+    <div class="pay-grid">
+      <div class="pay-section"><h3><i class="fas fa-user-md"></i> Surgeon Salary Report</h3><div id="surgeon-salary"></div></div>
+      <div class="pay-section"><h3><i class="fas fa-user-nurse"></i> Nurse Salary Report</h3><div id="nurse-salary"></div></div>
+    </div>
+    <div class="total-row">Total Hospital Staffing Cost: <span id="total-cost">₹0</span></div>
+    <div class="payslip-box">
+      <h3><i class="fas fa-file-invoice"></i> Generate Individual Payslip</h3>
+      <div class="payslip-row">
+        <select id="payslip-select"><option value="">Select staff member...</option></select>
+        <button class="btn btn-primary" onclick="generatePayslip()">Generate</button>
+      </div>
+      <div id="payslip-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══ MAINTENANCE ═══ -->
+  <div class="tab-content" id="tab-maint">
+    <div class="maint-grid">
+      <div class="maint-section"><h3><i class="fas fa-heartbeat"></i> OT Health Status</h3><div id="maint-bars"></div></div>
+      <div class="maint-section">
+        <h3><i class="fas fa-clipboard-check"></i> Manage OT Maintenance</h3>
+        <div class="form-group" style="margin-bottom: 14px">
+          <label>Select OT</label>
+          <select id="maint-ot-select" style="width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--txt); padding: 8px; border-radius: 6px;" onchange="renderMaintenanceRightPanel()"></select>
+        </div>
+        <div id="maint-checklist"></div>
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+            <button id="maint-btn-start" class="btn btn-warn" onclick="toggleMaintenance(true)"><i class="fas fa-exclamation-circle"></i> Start Maintenance</button>
+            <button id="maint-btn-end" class="btn btn-primary" onclick="toggleMaintenance(false)"><i class="fas fa-check-circle"></i> End Maintenance</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-top"><h3>Surgery Details</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<script src="js/data-structures.js?v=5"></script>
+<script src="js/scheduling-engine.js?v=5"></script>
+<script src="js/demo-data.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+</body>
+</html>
